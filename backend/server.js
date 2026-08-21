@@ -40,7 +40,48 @@ app.get('/admin/login', (req, res) => {
   res.sendFile(path.join(FRONTEND_DIR, 'admin', 'login.html'));
 });
 
-// Website pages fallback
+// Multi-language subdirectory routes (/vi, /en)
+app.use('/vi/assets', express.static(path.join(FRONTEND_DIR, 'assets')));
+app.use('/vi/images', express.static(path.join(FRONTEND_DIR, 'images')));
+app.use('/vi', express.static(path.join(FRONTEND_DIR, 'vi')));
+
+app.use('/en/assets', express.static(path.join(FRONTEND_DIR, 'assets')));
+app.use('/en/images', express.static(path.join(FRONTEND_DIR, 'images')));
+app.use('/en', express.static(path.join(FRONTEND_DIR, 'en')));
+
+app.get('/vi', (req, res) => {
+  res.sendFile(path.join(FRONTEND_DIR, 'vi', 'index.html'));
+});
+app.get('/vi/:page', (req, res, next) => {
+  const pageName = req.params.page;
+  const filePathWithHtml = path.join(FRONTEND_DIR, 'vi', `${pageName}.html`);
+  const filePathDirect = path.join(FRONTEND_DIR, 'vi', pageName);
+
+  if (fs.existsSync(filePathWithHtml)) {
+    return res.sendFile(filePathWithHtml);
+  } else if (fs.existsSync(filePathDirect)) {
+    return res.sendFile(filePathDirect);
+  }
+  next();
+});
+
+app.get('/en', (req, res) => {
+  res.sendFile(path.join(FRONTEND_DIR, 'en', 'index.html'));
+});
+app.get('/en/:page', (req, res, next) => {
+  const pageName = req.params.page;
+  const filePathWithHtml = path.join(FRONTEND_DIR, 'en', `${pageName}.html`);
+  const filePathDirect = path.join(FRONTEND_DIR, 'en', pageName);
+
+  if (fs.existsSync(filePathWithHtml)) {
+    return res.sendFile(filePathWithHtml);
+  } else if (fs.existsSync(filePathDirect)) {
+    return res.sendFile(filePathDirect);
+  }
+  next();
+});
+
+// Website pages fallback (Default - Chinese)
 app.get('/', (req, res) => {
   res.sendFile(path.join(FRONTEND_DIR, 'index.html'));
 });
