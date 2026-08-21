@@ -321,12 +321,29 @@
   list-style: none !important;
 }
 
-.nk-header-action .nk-btn-group > li {
+.nk-header-action .nk-btn-group > li:not(.nk-navbar-toggle) {
   margin: 0 !important;
   padding: 0 !important;
   display: inline-flex !important;
   align-items: center !important;
   flex-shrink: 0 !important;
+}
+
+/* Ẩn nút 3 gạch (hamburger toggle) trên màn hình máy tính Desktop >= 1200px */
+@media (min-width: 1200px) {
+  .nk-navbar-toggle,
+  .nk-header-action .nk-navbar-toggle {
+    display: none !important;
+  }
+}
+
+/* Chỉ hiển thị nút 3 gạch khi thu nhỏ màn hình Mobile / Tablet < 1200px */
+@media (max-width: 1199px) {
+  .nk-navbar-toggle,
+  .nk-header-action .nk-navbar-toggle {
+    display: inline-flex !important;
+    align-items: center !important;
+  }
 }
 
 .nk-header-action .btn {

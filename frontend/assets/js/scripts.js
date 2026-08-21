@@ -560,4 +560,6 @@
   return NioApp;
 })(NioApp);
 
-$crisp.push(['do', 'chat:open']);
+if (typeof $crisp !== 'undefined' && Array.isArray($crisp)) {
+  $crisp.push(['do', 'chat:open']);
+}

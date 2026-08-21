@@ -6,15 +6,100 @@
 (function () {
   const API_BASE = window.location.origin;
 
-  // 获取当前页面文件名
+  // Lấy đường dẫn trang hiện tại (bao gồm cả tiền tố vi/ hoặc en/)
   function getCurrentPageName() {
     let pathName = window.location.pathname;
-    let fileName = pathName.substring(pathName.lastIndexOf('/') + 1);
-    if (!fileName || fileName === '') fileName = 'index.html';
-    return fileName;
+    if (pathName.startsWith('/vi/')) {
+      let f = pathName.replace(/^\/vi\/?/, '');
+      return `vi/${f || 'index.html'}`;
+    } else if (pathName.startsWith('/en/')) {
+      let f = pathName.replace(/^\/en\/?/, '');
+      return `en/${f || 'index.html'}`;
+    }
+    let f = pathName.substring(pathName.lastIndexOf('/') + 1);
+    if (!f || f === '') f = 'index.html';
+    return f;
   }
 
   const currentPage = getCurrentPageName();
+  const isVi = currentPage.startsWith('vi/');
+  const isEn = currentPage.startsWith('en/');
+  const currentLang = isVi ? 'vi' : (isEn ? 'en' : 'zh');
+
+  const i18n = {
+    zh: {
+      brand: 'GoTone 在线可视化编辑器',
+      langBadge: '🇨🇳 简体中文',
+      editing: '正在编辑: ',
+      ready: '已就绪 (可直接点击文字修改)',
+      unsaved: '有未保存的修改',
+      saved: '页面已保存并发布！',
+      saving: '正在发布页面...',
+      editModeOn: '编辑模式 (开启)',
+      editModeOff: '预览模式 (只读)',
+      publishBtn: '保存并直接发布 (Publish)',
+      cmsBtn: '管理后台',
+      logoutBtn: '退出',
+      hideBtnTitle: '隐藏工具条',
+      restoreBtn: '重新展开编辑条',
+      logoutConfirm: '确定要退出管理员登录吗？退出后将关闭编辑模式并恢复为普通访客状态。',
+      logoutSuccess: '您已安全退出登录，当前已切换为普通访客模式！',
+      saveSuccess: '🎉 页面内容已成功保存并直接更新发布！',
+      saveFailed: '❌ 发布失败: ',
+      netError: '❌ 网络连接错误，无法连接至服务器。',
+      storageLogout: '⚠️ 检测到您已在其他页面退出管理员登录，已自动关闭在线编辑模式并恢复为普通访客视角！',
+      noAuth: '⚠️ 您尚未登录管理员账号或登录已过期，无权进行页面编辑！已恢复为普通访客模式。'
+    },
+    vi: {
+      brand: 'GoTone Trình Chỉnh Sửa Trực Quan',
+      langBadge: '🇻🇳 Tiếng Việt',
+      editing: 'Đang chỉnh sửa: ',
+      ready: 'Sẵn sàng (Click để sửa nội dung & giá)',
+      unsaved: 'Có thay đổi chưa lưu',
+      saved: 'Trang đã được lưu & xuất bản!',
+      saving: 'Đang lưu & xuất bản trang...',
+      editModeOn: 'Chế độ sửa (Bật)',
+      editModeOff: 'Chế độ xem (Chỉ đọc)',
+      publishBtn: 'Lưu & Xuất bản (Publish)',
+      cmsBtn: 'Quản trị CMS',
+      logoutBtn: 'Đăng xuất',
+      hideBtnTitle: 'Ẩn thanh công cụ',
+      restoreBtn: 'Mở lại thanh chỉnh sửa',
+      logoutConfirm: 'Bạn có chắc muốn đăng xuất? Sau khi đăng xuất, trang sẽ chuyển về chế độ khách thông thường.',
+      logoutSuccess: 'Bạn đã đăng xuất an toàn!',
+      saveSuccess: '🎉 Nội dung trang đã được lưu và cập nhật xuất bản thành công!',
+      saveFailed: '❌ Lưu trang thất bại: ',
+      netError: '❌ Lỗi kết nối mạng, không thể kết nối đến máy chủ.',
+      storageLogout: '⚠️ Phát hiện bạn đã đăng xuất ở tab khác, đã tự động đóng chế độ chỉnh sửa!',
+      noAuth: '⚠️ Bạn chưa đăng nhập quyền quản trị hoặc phiên đăng nhập đã hết hạn!'
+    },
+    en: {
+      brand: 'GoTone Visual Live Editor',
+      langBadge: '🇬🇧 English',
+      editing: 'Editing: ',
+      ready: 'Ready (Click text to edit)',
+      unsaved: 'Unsaved changes',
+      saved: 'Page saved & published!',
+      saving: 'Publishing page...',
+      editModeOn: 'Edit Mode (On)',
+      editModeOff: 'Preview Mode (Read-only)',
+      publishBtn: 'Save & Publish',
+      cmsBtn: 'Admin CMS',
+      logoutBtn: 'Logout',
+      hideBtnTitle: 'Hide Toolbar',
+      restoreBtn: 'Expand Editor Toolbar',
+      logoutConfirm: 'Are you sure you want to log out? Exiting will return the page to normal visitor mode.',
+      logoutSuccess: 'You have safely logged out!',
+      saveSuccess: '🎉 Page content has been saved and published live successfully!',
+      saveFailed: '❌ Publish failed: ',
+      netError: '❌ Network connection error, unable to connect to server.',
+      storageLogout: '⚠️ You have logged out in another tab. Live editor has been closed.',
+      noAuth: '⚠️ You are not logged in as administrator or your session has expired!'
+    }
+  };
+
+  const t = i18n[currentLang];
+
   const urlParams = new URLSearchParams(window.location.search);
   const isEditParam = urlParams.get('edit') === 'true';
 
@@ -51,7 +136,7 @@
   if (!getAdminToken()) {
     if (isEditParam) {
       cleanEditUrlParam();
-      alert('⚠️ 您尚未登录管理员账号或登录已过期，无权进行页面编辑！已恢复为普通访客模式。');
+      alert(t.noAuth);
     }
     return; // Dừng hoàn toàn, không nạp Live Editor
   }
@@ -302,6 +387,68 @@
       .live-toast-success {
         background: #10b981;
       }
+
+      /* Responsive Mobile & Tablet */
+      @media (max-width: 991px) {
+        #wp-live-editor-bar {
+          height: 48px;
+          padding: 0 10px;
+          gap: 8px;
+          overflow-x: auto;
+          overflow-y: hidden;
+          white-space: nowrap;
+          -webkit-overflow-scrolling: touch;
+          scrollbar-width: none;
+        }
+        #wp-live-editor-bar::-webkit-scrollbar {
+          display: none;
+        }
+        #wp-live-editor-bar .bar-left,
+        #wp-live-editor-bar .bar-right {
+          gap: 6px;
+          flex-shrink: 0;
+        }
+        #wp-live-editor-bar .bar-btn {
+          padding: 6px 10px;
+          font-size: 11.5px;
+          gap: 4px;
+          white-space: nowrap;
+        }
+      }
+
+      @media (max-width: 640px) {
+        #wp-live-editor-bar {
+          height: 46px;
+          padding: 0 8px;
+        }
+        body.has-live-editor {
+          padding-top: 46px !important;
+        }
+        #wp-live-editor-bar .bar-brand span:not(.bar-brand-badge) {
+          display: none;
+        }
+        #wp-live-editor-bar .bar-page-name {
+          max-width: 120px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+          padding: 3px 6px;
+          font-size: 11px;
+        }
+        #wp-live-editor-bar #editorSaveStatus {
+          display: none;
+        }
+        #wp-live-editor-bar .bar-btn {
+          padding: 5px 8px;
+          font-size: 11px;
+        }
+        #live-editor-restore-btn {
+          bottom: 16px;
+          right: 16px;
+          padding: 8px 14px;
+          font-size: 12px;
+        }
+      }
     `;
   }
 
@@ -340,43 +487,48 @@
 
     document.body.classList.add('has-live-editor');
 
+    let langBadge = '🇨🇳 简体中文';
+    if (currentPage.startsWith('vi/')) langBadge = '🇻🇳 越南语';
+    if (currentPage.startsWith('en/')) langBadge = '🇬🇧 英语';
+
     const bar = document.createElement('div');
     bar.id = 'wp-live-editor-bar';
     bar.innerHTML = `
       <div class="bar-left">
         <div class="bar-brand">
           <div class="bar-brand-badge">G</div>
-          <span>GoTone 在线可视化编辑器</span>
+          <span>${t.brand}</span>
         </div>
-        <span class="bar-page-name">正在编辑: <strong>${currentPage}</strong></span>
+        <span class="bar-page-name">${t.editing}<strong>${currentPage}</strong></span>
+        <span style="background: rgba(37,99,235,0.25); color: #93c5fd; padding: 3px 8px; border-radius: 6px; font-size: 11.5px; font-weight: 600;">${t.langBadge}</span>
         <span id="editorSaveStatus" class="bar-status-saved">
           <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
-          已就绪 (可直接点击文字修改)
+          ${t.ready}
         </span>
       </div>
 
       <div class="bar-right">
         <button id="btnToggleEdit" class="bar-btn bar-btn-edit active">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-          <span id="btnToggleEditText">编辑模式 (开启)</span>
+          <span id="btnToggleEditText">${t.editModeOn}</span>
         </button>
 
         <button id="btnPublishPage" class="bar-btn bar-btn-publish">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
-          保存并直接发布 (Publish)
+          ${t.publishBtn}
         </button>
 
-        <a href="/admin" class="bar-btn bar-btn-cms" title="返回管理后台">
+        <a href="/admin" class="bar-btn bar-btn-cms" title="${t.cmsBtn}">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect></svg>
-          管理后台
+          ${t.cmsBtn}
         </a>
 
-        <button id="btnBarLogout" class="bar-btn bar-btn-logout" title="退出登录">
+        <button id="btnBarLogout" class="bar-btn bar-btn-logout" title="${t.logoutBtn}">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
-          退出
+          ${t.logoutBtn}
         </button>
 
-        <button id="btnCloseBar" class="bar-btn bar-btn-cms" title="隐藏工具条" style="padding: 7px 10px; font-size: 14px; font-weight: 700;">✕</button>
+        <button id="btnCloseBar" class="bar-btn bar-btn-cms" title="${t.hideBtnTitle}" style="padding: 7px 10px; font-size: 14px; font-weight: 700;">✕</button>
       </div>
     `;
 
@@ -389,7 +541,7 @@
       restoreBtn.id = 'live-editor-restore-btn';
       restoreBtn.innerHTML = `
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-        重新展开编辑条
+        ${t.restoreBtn}
       `;
       document.body.appendChild(restoreBtn);
 
@@ -413,11 +565,11 @@
 
     // Nút đăng xuất ngay trên thanh Live Editor
     document.getElementById('btnBarLogout').addEventListener('click', () => {
-      if (confirm('确定要退出管理员登录吗？退出后将关闭编辑模式并恢复为普通访客状态。')) {
+      if (confirm(t.logoutConfirm)) {
         localStorage.removeItem('gotone_admin_token');
         localStorage.removeItem('gotone_admin_user');
         teardownLiveEditor();
-        alert('您已安全退出登录，当前已切换为普通访客模式！');
+        alert(t.logoutSuccess);
       }
     });
   }
@@ -435,11 +587,11 @@
 
     if (isEditing) {
       if (btn) btn.classList.add('active');
-      if (btnText) btnText.textContent = '编辑模式 (开启)';
+      if (btnText) btnText.textContent = t.editModeOn;
       setElementsEditable(true);
     } else {
       if (btn) btn.classList.remove('active');
-      if (btnText) btnText.textContent = '预览模式 (只读)';
+      if (btnText) btnText.textContent = t.editModeOff;
       setElementsEditable(false);
     }
   }
@@ -493,7 +645,7 @@
       statusEl.className = 'bar-status-unsaved';
       statusEl.innerHTML = `
         <span style="display:inline-block; width:6px; height:6px; background:#f59e0b; border-radius:50%;"></span>
-        有未保存的修改
+        ${t.unsaved}
       `;
     }
   }
@@ -514,9 +666,9 @@
       popover = document.createElement('div');
       popover.id = 'live-editor-link-popover';
       popover.innerHTML = `
-        <span>🔗 链接:</span>
+        <span>🔗 Link:</span>
         <input type="text" id="popoverLinkInput" placeholder="https://... 或 page.html">
-        <button id="btnSavePopoverLink">保存链接</button>
+        <button id="btnSavePopoverLink">OK</button>
         <button id="btnClosePopoverLink" style="background:#475569;">✕</button>
       `;
       document.body.appendChild(popover);
@@ -546,7 +698,7 @@
   async function publishCurrentPage() {
     const token = getAdminToken();
     if (!token) {
-      alert('⚠️ 您的登录凭证已失效，请重新登录管理后台！');
+      alert(t.noAuth);
       teardownLiveEditor();
       return;
     }
@@ -558,7 +710,7 @@
       publishBtn.disabled = true;
       publishBtn.innerHTML = `
         <svg style="animation: spin 1s linear infinite;" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="2" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="6" y2="12"></line><line x1="18" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line></svg>
-        正在发布页面...
+        ${t.saving}
       `;
 
       // Tạo bản sao sạch của document để lưu
@@ -616,18 +768,18 @@
           statusEl.className = 'bar-status-saved';
           statusEl.innerHTML = `
             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
-            页面已成功发布至线上！
+            ${t.saved}
           `;
         }
-        alert('🎉 页面内容已成功保存并直接更新发布！');
+        alert(data.message || t.saveSuccess);
       } else {
-        alert(`❌ 发布失败: ${(data && data.message) || '登录凭证无效，请重新登录'}`);
+        alert(`${t.saveFailed}${(data && data.message) || t.noAuth}`);
         if (res.status === 401) {
           teardownLiveEditor();
         }
       }
     } catch (err) {
-      alert('❌ 网络连接错误，无法连接至服务器。');
+      alert(t.netError);
     } finally {
       publishBtn.disabled = false;
       publishBtn.innerHTML = origText;
@@ -638,14 +790,20 @@
   window.addEventListener('storage', (e) => {
     if (e.key === 'gotone_admin_token' && !e.newValue) {
       teardownLiveEditor();
-      alert('⚠️ 检测到您已在其他页面退出管理员登录，已自动关闭在线编辑模式并恢复为普通访客视角！');
+      alert(t.storageLogout);
     }
   });
 
-  // Khởi chạy khi DOM sẵn sàng
-  document.addEventListener('DOMContentLoaded', () => {
+  // Khởi chạy Live Editor ngay khi trang sẵn sàng
+  function initLiveEditor() {
     injectEditorStyles();
     renderLiveEditorBar();
     setElementsEditable(true);
-  });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initLiveEditor);
+  } else {
+    initLiveEditor();
+  }
 })();

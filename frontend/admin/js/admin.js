@@ -82,29 +82,124 @@ function switchTab(tabId) {
   }
 }
 
+let currentSelectedLang = 'zh';
+
 // ==========================================
-// 页面表格搜索与分类筛选
+// ĐỔI NGÔN NGỮ BẢNG TRANG & LỌC DỮ LIỆU
+// ==========================================
+function changeAdminLang(lang, btnEl) {
+  currentSelectedLang = lang;
+
+  document.querySelectorAll('.btn-lang-filter').forEach(btn => {
+    btn.style.background = 'transparent';
+    btn.style.color = '#475569';
+    btn.style.boxShadow = 'none';
+    btn.classList.remove('active');
+  });
+
+  if (btnEl) {
+    btnEl.style.background = '#ffffff';
+    btnEl.style.color = '#0f172a';
+    btnEl.style.boxShadow = '0 1px 3px rgba(0,0,0,0.1)';
+    btnEl.classList.add('active');
+  }
+
+  fetchPagesTable(lang);
+}
+
+// Lấy danh sách trang động theo ngôn ngữ từ API
+async function fetchPagesTable(lang = 'zh') {
+  const tbody = document.getElementById('pagesTableBody');
+  if (!tbody) return;
+
+  try {
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="6" style="text-align: center; padding: 30px; color: #64748b;">
+          <span>正在加载页面列表...</span>
+        </td>
+      </tr>
+    `;
+
+    const res = await fetch(`${API_BASE}/api/editor/pages?lang=${lang}`, {
+      headers: { 'Authorization': `Bearer ${token}` }
+    });
+    const data = await res.json();
+
+    if (data && data.success && data.data) {
+      if (data.data.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 30px; color: #94a3b8;">
+              暂无匹配页面。
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = data.data.map((p, idx) => `
+        <tr class="page-table-row" data-lang="${p.lang}" data-name="${p.title} ${p.fileName}">
+          <td style="text-align: center; color: #94a3b8; font-weight: 600;">${idx + 1}</td>
+          <td>
+            <div>
+              <strong style="color: #0f172a; font-size: 14px; display: block;">${p.title}</strong>
+              <span style="font-size: 11.5px; color: #64748b;">${p.flag} ${p.langLabel}</span>
+            </div>
+          </td>
+          <td style="text-align: center;">
+            <code style="background: #f1f5f9; color: #2563eb; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">${p.fileName}</code>
+          </td>
+          <td style="text-align: center;">
+            <span class="badge-category" style="background: #e0f2fe; color: #0369a1; padding: 4px 8px; border-radius: 6px; font-size: 11px; font-weight: 600;">
+              ${p.flag} ${p.langLabel}
+            </span>
+          </td>
+          <td style="color: #64748b; font-size: 12px; line-height: 1.5;">
+            ${p.desc || '支持直接点击修改页面文字、链接与价格'}
+          </td>
+          <td style="text-align: center; white-space: nowrap;">
+            <a href="${p.url}" target="_blank" class="btn-action-edit" style="display: inline-flex; align-items: center; gap: 5px; background: #2563eb; color: #fff; padding: 6px 12px; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: 600; box-shadow: 0 2px 4px rgba(37,99,235,0.2);">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              ${p.editBtnText || '可视化编辑'}
+            </a>
+            <a href="${p.previewUrl}" target="_blank" class="btn-action-view" style="display: inline-flex; align-items: center; gap: 4px; background: #fff; color: #475569; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 6px; text-decoration: none; font-size: 12px; font-weight: 600; margin-left: 4px;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+              ${p.viewBtnText || '预览'}
+            </a>
+          </td>
+        </tr>
+      `).join('');
+    }
+  } catch (err) {
+    console.error('加载页面列表失败:', err);
+    showToast('无法从服务器加载页面列表', 'error');
+  }
+}
+
+// ==========================================
+// 页面表格搜索
 // ==========================================
 function filterPagesTable() {
   const searchInput = document.getElementById('pageSearchInput');
-  const catFilter = document.getElementById('pageCategoryFilter');
   const search = (searchInput ? searchInput.value : '').toLowerCase().trim();
-  const category = catFilter ? catFilter.value : 'all';
 
   document.querySelectorAll('.page-table-row').forEach(row => {
-    const rowCat = row.dataset.category || '';
     const rowName = (row.dataset.name || '').toLowerCase();
-
-    const matchCat = (category === 'all' || rowCat === category);
     const matchSearch = (!search || rowName.includes(search));
 
-    if (matchCat && matchSearch) {
+    if (matchSearch) {
       row.style.display = '';
     } else {
       row.style.display = 'none';
     }
   });
 }
+
+// Khởi chạy nạp bảng khi vào trang
+document.addEventListener('DOMContentLoaded', () => {
+  fetchPagesTable('zh');
+});
 
 // ==========================================
 // 账户管理功能 (AUTH API)
