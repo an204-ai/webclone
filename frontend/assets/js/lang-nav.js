@@ -56,7 +56,8 @@
   }
 
   function initLangNav() {
-    if (document.getElementById('gotoneLangNav')) return;
+    // Xóa bỏ tất cả instance cũ (nếu có tồn tại từ trước hoặc do lưu nhầm vào file)
+    document.querySelectorAll('#gotoneLangNav, .lang-nav-wrap, .lang-nav-mobile, li.lang-nav-host-item').forEach(el => el.remove());
 
     const { currentLang, pageName } = getPageInfo();
     const currentLangData = LANGUAGES[currentLang] || LANGUAGES['zh'];
@@ -94,16 +95,19 @@
 
     // Dropdown toggle
     const btn = desktopWrap.querySelector('#langNavBtn');
-    btn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      const isOpen = desktopWrap.classList.toggle('is-open');
-      btn.setAttribute('aria-expanded', isOpen);
-    });
+    if (btn) {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const isOpen = desktopWrap.classList.toggle('is-open');
+        btn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+      });
+    }
 
     document.addEventListener('click', (e) => {
       if (!desktopWrap.contains(e.target)) {
         desktopWrap.classList.remove('is-open');
-        btn.setAttribute('aria-expanded', 'false');
+        if (btn) btn.setAttribute('aria-expanded', 'false');
       }
     });
 
@@ -111,7 +115,7 @@
     const headerActionList = document.querySelector('.nk-header-action .nk-btn-group');
     if (headerActionList) {
       const li = document.createElement('li');
-      li.className = 'd-none d-sm-inline-block';
+      li.className = 'd-none d-sm-inline-block lang-nav-host-item';
       li.appendChild(desktopWrap);
       headerActionList.insertBefore(li, headerActionList.firstChild);
     } else {

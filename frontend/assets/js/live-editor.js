@@ -614,8 +614,18 @@
     `;
 
     document.querySelectorAll(editableSelectors).forEach(el => {
-      // Không gán cho thanh Admin Bar
-      if (el.closest('#wp-live-editor-bar') || el.closest('#live-editor-link-popover') || el.closest('#live-editor-restore-btn')) return;
+      // Không gán cho thanh Admin Bar, Popover, Restore Button, Language Nav Dropdown
+      if (
+        el.closest('#wp-live-editor-bar') ||
+        el.closest('#live-editor-link-popover') ||
+        el.closest('#live-editor-restore-btn') ||
+        el.closest('#gotoneLangNav') ||
+        el.closest('.lang-nav-wrap') ||
+        el.closest('.lang-nav-mobile') ||
+        el.closest('.lang-nav-host-item') ||
+        el.closest('#langNavBtn') ||
+        el.closest('#langNavDropdown')
+      ) return;
 
       if (enable) {
         el.setAttribute('contenteditable', 'true');
@@ -652,6 +662,9 @@
 
   function handleLinkClick(e) {
     if (!isEditing) return;
+    if (this.closest('#gotoneLangNav') || this.closest('.lang-nav-wrap') || this.closest('.lang-nav-mobile') || this.closest('.lang-nav-host-item')) {
+      return; // Không chặn các link chuyển đổi ngôn ngữ
+    }
     e.preventDefault();
     e.stopPropagation();
     showLinkPopover(this);
@@ -716,21 +729,8 @@
       // Tạo bản sao sạch của document để lưu
       const cloneDoc = document.documentElement.cloneNode(true);
 
-      // Loại bỏ thanh Live Editor, nút Restore và Popover trong bản clone
-      const cloneBar = cloneDoc.querySelector('#wp-live-editor-bar');
-      if (cloneBar) cloneBar.remove();
-
-      const cloneRestore = cloneDoc.querySelector('#live-editor-restore-btn');
-      if (cloneRestore) cloneRestore.remove();
-
-      const clonePopover = cloneDoc.querySelector('#live-editor-link-popover');
-      if (clonePopover) clonePopover.remove();
-
-      const cloneStyles = cloneDoc.querySelector('#live-editor-styles');
-      if (cloneStyles) cloneStyles.remove();
-
-      const cloneToast = cloneDoc.querySelector('#live-editor-toast');
-      if (cloneToast) cloneToast.remove();
+      // Loại bỏ các thành phần động được JS chèn vào DOM (Live Editor Bar, Lang Nav...)
+      cloneDoc.querySelectorAll('#wp-live-editor-bar, #live-editor-restore-btn, #live-editor-link-popover, #live-editor-styles, #live-editor-toast, #gotoneLangNav, .lang-nav-wrap, .lang-nav-mobile, li.lang-nav-host-item').forEach(el => el.remove());
 
       // Loại bỏ contenteditable và class live-editing-active, has-live-editor
       const cloneBody = cloneDoc.querySelector('body');

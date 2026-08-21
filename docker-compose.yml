@@ -1,0 +1,13 @@
+services:
+  gotone-app:
+    build: .
+    container_name: gotone-app
+    restart: always
+    ports:
+      - "3000:3000"
+      - "80:3000"
+    environment:
+      - PORT=3000
+      - NODE_ENV=production
+    volumes:
+      - ./frontend:/app/frontend
