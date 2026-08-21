@@ -1,0 +1,6 @@
+{
+  "username": "admin",
+  "password": "12345",
+  "jwt_secret": "gotone_sms_secret_key_2026",
+  "updated_at": "2026-08-21T09:19:22.686Z"
+}
