@@ -1,6 +1,7 @@
 const express = require('express');
 const cors = require('cors');
 const path = require('path');
+const fs = require('fs');
 
 const authRoutes = require('./src/routes/auth');
 const editorRoutes = require('./src/routes/editor');
@@ -13,16 +14,20 @@ app.use(cors());
 app.use(express.json({ limit: '20mb' }));
 app.use(express.urlencoded({ extended: true, limit: '20mb' }));
 
-// API Routes duy nhất cho trình chỉnh sửa trực tiếp & xác thực
+// API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/editor', editorRoutes);
 
-// Serve Static Frontend Files (Tương thích cả local và khi deploy Render)
-const fs = require('fs');
-let FRONTEND_DIR = path.join(__dirname, '..', 'frontend');
-if (!fs.existsSync(FRONTEND_DIR)) {
-  FRONTEND_DIR = path.join(__dirname, 'frontend');
-}
+// Tìm kiếm đường dẫn thư mục frontend chuẩn xác (Chắc chắn phải có file index.html)
+const candidateDirs = [
+  path.join(__dirname, '..', 'frontend'),
+  path.join(process.cwd(), 'frontend'),
+  path.join(__dirname, 'frontend')
+];
+
+let FRONTEND_DIR = candidateDirs.find(dir => fs.existsSync(path.join(dir, 'index.html'))) || path.join(__dirname, '..', 'frontend');
+
+console.log(`[Frontend Path] Serving static files from: ${FRONTEND_DIR}`);
 
 app.use('/admin', express.static(path.join(FRONTEND_DIR, 'admin')));
 app.use(express.static(FRONTEND_DIR));
@@ -40,10 +45,25 @@ app.get('/', (req, res) => {
   res.sendFile(path.join(FRONTEND_DIR, 'index.html'));
 });
 
-// Start Server
-app.listen(PORT, () => {
+// Phục vụ tất cả các trang HTML khác nếu truy cập không có đuôi .html
+app.get('/:page', (req, res, next) => {
+  const pageName = req.params.page;
+  const filePathWithHtml = path.join(FRONTEND_DIR, `${pageName}.html`);
+  const filePathDirect = path.join(FRONTEND_DIR, pageName);
+
+  if (fs.existsSync(filePathWithHtml)) {
+    return res.sendFile(filePathWithHtml);
+  } else if (fs.existsSync(filePathDirect)) {
+    return res.sendFile(filePathDirect);
+  }
+  next();
+});
+
+// Start Server trên 0.0.0.0 (Bắt buộc cho Render, Heroku, Railway...)
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`====================================================`);
   console.log(`  GoTone SMS Website & Live Visual Page Editor`);
+  console.log(`  - Server listening on: 0.0.0.0:${PORT}`);
   console.log(`  - Website:     http://localhost:${PORT}`);
   console.log(`  - Live Editor: http://localhost:${PORT}/pricing.html?edit=true`);
   console.log(`  - CMS Admin:   http://localhost:${PORT}/admin`);

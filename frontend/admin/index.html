@@ -1,0 +1,753 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GoTone SMS - 网站管理后台</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/admin.css">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', 'Noto Sans SC', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+    
+    /* Table Styling */
+    .page-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+    }
+    .page-table th {
+      background: #f8fafc;
+      color: #334155;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 14px 16px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: center;
+      vertical-align: middle;
+    }
+    .page-table td {
+      padding: 16px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 13px;
+      vertical-align: middle;
+      color: #334155;
+    }
+    .page-table tbody tr:hover {
+      background-color: #f8fafc;
+    }
+    
+    .badge-category {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .badge-main { background: #dbeafe; color: #1e40af; }
+    .badge-core { background: #fee2e2; color: #991b1b; }
+    .badge-solution { background: #f1f5f9; color: #334155; }
+    
+    .btn-action-edit {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #2563eb;
+      color: #ffffff;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+    }
+    .btn-action-edit:hover {
+      background: #1d4ed8;
+      transform: translateY(-1px);
+    }
+    .btn-action-view {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: #ffffff;
+      color: #475569;
+      border: 1px solid #cbd5e1;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .btn-action-view:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    /* Sidebar Dropdown Submenu */
+    .nav-dropdown {
+      display: flex;
+      flex-direction: column;
+    }
+    .nav-dropdown-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+    }
+    .nav-dropdown-arrow {
+      transition: transform 0.25s ease;
+    }
+    .nav-dropdown.open .nav-dropdown-arrow {
+      transform: rotate(180deg);
+    }
+    .nav-submenu {
+      display: none;
+      flex-direction: column;
+      gap: 4px;
+      padding-left: 16px;
+      margin-top: 4px;
+    }
+    .nav-dropdown.open .nav-submenu {
+      display: flex;
+    }
+    .nav-subitem {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 9px 14px;
+      color: #94a3b8;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      border-radius: 8px;
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+    .nav-subitem:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+    }
+    .nav-subitem.active {
+      background: rgba(37, 99, 235, 0.2);
+      color: #60a5fa;
+      font-weight: 700;
+    }
+
+    /* Tab Panes */
+    .tab-pane {
+      display: none;
+    }
+    .tab-pane.active {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="admin-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="brand-badge">G</div>
+        <div class="brand-info">
+          <h2>GoTone SMS</h2>
+          <span>网站管理后台</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">核心管理功能</div>
+
+        <!-- 菜单 1: 页面可视化编辑 -->
+        <a class="nav-item active" data-tab="live-editor" id="navLiveEditor">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+          <span>页面可视化编辑</span>
+        </a>
+
+        <!-- 菜单 2: 账户管理 (Dropdown Menu) -->
+        <div class="nav-dropdown" id="navAccountDropdown">
+          <a class="nav-item nav-dropdown-toggle" id="btnToggleAccountMenu">
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+              <span>账户管理</span>
+            </div>
+            <svg class="nav-dropdown-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </a>
+
+          <div class="nav-submenu">
+            <!-- Chức năng con 1: Thông tin tài khoản -->
+            <a class="nav-subitem" data-tab="account-info">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+              <span>账户信息</span>
+            </a>
+            <!-- Chức năng con 2: Đổi mật khẩu -->
+            <a class="nav-subitem" data-tab="change-password">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              <span>修改密码</span>
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="admin-profile">
+          <div class="admin-avatar">AD</div>
+          <div class="admin-meta">
+            <div class="name" id="adminUserName">Admin</div>
+            <div class="role">超级管理员</div>
+          </div>
+        </div>
+        <button class="btn btn-sm btn-delete" id="btnLogout" style="width: 100%;">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
+          <span>退出登录</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="main-wrapper">
+      <!-- Content Body -->
+      <main class="content-body" style="padding: 24px 32px;">
+
+        <!-- TAB 1: BẢNG DANH SÁCH CÁC TRANG (LIVE EDITOR) -->
+        <section class="tab-pane active" id="tab-live-editor">
+          <div class="card" style="border-radius: 14px; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05); border: 1px solid #e2e8f0; overflow: hidden; background: #ffffff;">
+            
+            <!-- Card Header & Toolbar -->
+            <div style="padding: 20px 24px; border-bottom: 1px solid #e2e8f0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+              <div>
+                <h2 style="font-size: 18px; font-weight: 800; color: #0f172a; margin: 0;">
+                  网站页面列表与在线可视化编辑
+                </h2>
+                <p style="font-size: 13px; color: #64748b; margin: 4px 0 0 0;">
+                  点击 <strong>"可视化编辑"</strong> 按钮将在浏览器新标签页中打开页面，您可以直接在真实网页上点击修改文字、价格与链接。
+                </p>
+              </div>
+
+              <!-- Toolbar Filters -->
+              <div style="display: flex; gap: 12px; align-items: center; flex-wrap: wrap;">
+                <div class="search-box" style="width: 280px; margin: 0;">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                  <input type="text" id="pageSearchInput" placeholder="搜索页面名称、文件名..." oninput="filterPagesTable()">
+                </div>
+                <select id="pageCategoryFilter" class="select-control" style="margin: 0; min-width: 170px;" onchange="filterPagesTable()">
+                  <option value="all">全部页面分类 (16个)</option>
+                  <option value="main">主要展示页面</option>
+                  <option value="core">核心短信产品</option>
+                  <option value="solutions">行业解决方案</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Table Container -->
+            <div class="table-responsive" style="margin: 0;">
+              <table class="page-table">
+                <thead>
+                  <tr>
+                    <th style="width: 60px;">序号</th>
+                    <th style="width: 22%;">页面名称</th>
+                    <th style="width: 14%;">文件名</th>
+                    <th style="width: 14%;">分类</th>
+                    <th style="width: 32%;">页面主要内容描述</th>
+                    <th style="width: 18%;">操作</th>
+                  </tr>
+                </thead>
+                <tbody id="pagesTableBody">
+                  
+                  <!-- 1. 定价页面 -->
+                  <tr class="page-table-row" data-category="main" data-name="覆盖范围 & 定价 pricing.html">
+                    <td style="text-align: center; color: #94a3b8; font-weight: 600;">1</td>
+                    <td>
+                      <div>
+                        <strong style="color: #0f172a; font-size: 14px; display: block;">覆盖范围 & 定价</strong>
+                        <span style="font-size: 11px; color: #64748b;">Pricing & Coverage</span>
+                      </div>
+                    </td>
+                    <td style="text-align: center;"><code style="background: #f1f5f9; color: #2563eb; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">pricing.html</code></td>
+                    <td style="text-align: center;"><span class="badge-category badge-main">主要展示页面</span></td>
+                    <td style="color: #64748b; font-size: 12px; line-height: 1.5;">展示 5 大短信套餐方案以及全球 200+ 国家详细费率表</td>
+                    <td style="text-align: center; white-space: nowrap;">
+                      <a href="/pricing.html?edit=true" target="_blank" class="btn-action-edit">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                        可视化编辑
+                      </a>
+                      <a href="/pricing.html" target="_blank" class="btn-action-view" title="在新标签页预览">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        预览
+                      </a>
+                    </td>
+                  </tr>
+
+                  <!-- 2. 网站首页 -->
+                  <tr class="page-table-row" data-category="main" data-name="官方首页 网站首页 index.html">
+                    <td style="text-align: center; color: #94a3b8; font-weight: 600;">2</td>
+                    <td>
+                      <div>
+                        <strong style="color: #0f172a; font-size: 14px; display: block;">网站官方首页</strong>
+                        <span style="font-size: 11px; color: #64748b;">Home Page</span>
+                      </div>
+                    </td>
+                    <td style="text-align: center;"><code style="background: #f1f5f9; color: #334155; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">index.html</code></td>
+                    <td style="text-align: center;"><span class="badge-category badge-main">主要展示页面</span></td>
+                    <td style="color: #64748b; font-size: 12px; line-height: 1.5;">GoTone SMS 官方主页，展示平台核心优势、通道指标与合作伙伴</td>
+                    <td style="text-align: center; white-space: nowrap;">
+                      <a href="/index.html?edit=true" target="_blank" class="btn-action-edit">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                        可视化编辑
+                      </a>
+                      <a href="/index.html" target="_blank" class="btn-action-view" title="在新标签页预览">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        预览
+                      </a>
+                    </td>
+                  </tr>
+
+                  <!-- 3. 106 短信 -->
+                  <tr class="page-table-row" data-category="core" data-name="国内标准 106 短信 106-sms.html">
+                    <td style="text-align: center; color: #94a3b8; font-weight: 600;">3</td>
+                    <td>
+                      <div>
+                        <strong style="color: #0f172a; font-size: 14px; display: block;">国内标准 106 短信</strong>
+                        <span style="font-size: 11px; color: #64748b;">China 106 SMS Gateway</span>
+                      </div>
+                    </td>
+                    <td style="text-align: center;"><code style="background: #f1f5f9; color: #b91c1c; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">106-sms.html</code></td>
+                    <td style="text-align: center;"><span class="badge-category badge-core">核心短信产品</span></td>
+                    <td style="color: #64748b; font-size: 12px; line-height: 1.5;">三网合一高到达率通道，支持验证码极速下发与营销推广</td>
+                    <td style="text-align: center; white-space: nowrap;">
+                      <a href="/106-sms.html?edit=true" target="_blank" class="btn-action-edit">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                        可视化编辑
+                      </a>
+                      <a href="/106-sms.html" target="_blank" class="btn-action-view" title="在新标签页预览">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        预览
+                      </a>
+                    </td>
+                  </tr>
+
+                  <!-- 4. 国际短信 -->
+                  <tr class="page-table-row" data-category="core" data-name="国际标准短信 inter-sms.html">
+                    <td style="text-align: center; color: #94a3b8; font-weight: 600;">4</td>
+                    <td>
+                      <div>
+                        <strong style="color: #0f172a; font-size: 14px; display: block;">国际标准短信</strong>
+                        <span style="font-size: 11px; color: #64748b;">International SMS</span>
+                      </div>
+                    </td>
+                    <td style="text-align: center;"><code style="background: #f1f5f9; color: #0284c7; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">inter-sms.html</code></td>
+                    <td style="text-align: center;"><span class="badge-category badge-core">核心短信产品</span></td>
+                    <td style="color: #64748b; font-size: 12px; line-height: 1.5;">直连全球 1000+ 运营商，覆盖 200+ 国家和地区的跨境通信服务</td>
+                    <td style="text-align: center; white-space: nowrap;">
+                      <a href="/inter-sms.html?edit=true" target="_blank" class="btn-action-edit">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                        可视化编辑
+                      </a>
+                      <a href="/inter-sms.html" target="_blank" class="btn-action-view" title="在新标签页预览">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        预览
+                      </a>
+                    </td>
+                  </tr>
+
+                  <!-- 5. 5类短信 -->
+                  <tr class="page-table-row" data-category="core" data-name="5类专享短信通道 five-types-sms.html">
+                    <td style="text-align: center; color: #94a3b8; font-weight: 600;">5</td>
+                    <td>
+                      <div>
+                        <strong style="color: #0f172a; font-size: 14px; display: block;">5类专享短信通道</strong>
+                        <span style="font-size: 11px; color: #64748b;">5-Types Specialized SMS</span>
+                      </div>
+                    </td>
+                    <td style="text-align: center;"><code style="background: #f1f5f9; color: #6d28d9; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">five-types-sms.html</code></td>
+                    <td style="text-align: center;"><span class="badge-category badge-core">核心短信产品</span></td>
+                    <td style="color: #64748b; font-size: 12px; line-height: 1.5;">特色通道方案，文案内容限制宽松，具备高灵活性与极速发送能力</td>
+                    <td style="text-align: center; white-space: nowrap;">
+                      <a href="/five-types-sms.html?edit=true" target="_blank" class="btn-action-edit">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                        可视化编辑
+                      </a>
+                      <a href="/five-types-sms.html" target="_blank" class="btn-action-view" title="在新标签页预览">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        预览
+                      </a>
+                    </td>
+                  </tr>
+
+                  <!-- 6. SIM卡短信 -->
+                  <tr class="page-table-row" data-category="core" data-name="SIM卡设备短信解决方案 sim-sms.html">
+                    <td style="text-align: center; color: #94a3b8; font-weight: 600;">6</td>
+                    <td>
+                      <div>
+                        <strong style="color: #0f172a; font-size: 14px; display: block;">SIM卡设备短信</strong>
+                        <span style="font-size: 11px; color: #64748b;">SIM Pool Hardware SMS</span>
+                      </div>
+                    </td>
+                    <td style="text-align: center;"><code style="background: #f1f5f9; color: #047857; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">sim-sms.html</code></td>
+                    <td style="text-align: center;"><span class="badge-category badge-core">核心短信产品</span></td>
+                    <td style="color: #64748b; font-size: 12px; line-height: 1.5;">基于实体硬件卡池设备的短信群发方案，成本低且支持超大批量下发</td>
+                    <td style="text-align: center; white-space: nowrap;">
+                      <a href="/sim-sms.html?edit=true" target="_blank" class="btn-action-edit">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                        可视化编辑
+                      </a>
+                      <a href="/sim-sms.html" target="_blank" class="btn-action-view" title="在新标签页预览">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        预览
+                      </a>
+                    </td>
+                  </tr>
+
+                  <!-- 7. 联系我们 -->
+                  <tr class="page-table-row" data-category="main" data-name="联系我们 商务咨询 contact-us.html">
+                    <td style="text-align: center; color: #94a3b8; font-weight: 600;">7</td>
+                    <td>
+                      <div>
+                        <strong style="color: #0f172a; font-size: 14px; display: block;">联系我们</strong>
+                        <span style="font-size: 11px; color: #64748b;">Contact Us</span>
+                      </div>
+                    </td>
+                    <td style="text-align: center;"><code style="background: #f1f5f9; color: #15803d; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">contact-us.html</code></td>
+                    <td style="text-align: center;"><span class="badge-category badge-main">主要展示页面</span></td>
+                    <td style="color: #64748b; font-size: 12px; line-height: 1.5;">官方联系方式、客服 Telegram / WhatsApp 快捷通道与留言表单</td>
+                    <td style="text-align: center; white-space: nowrap;">
+                      <a href="/contact-us.html?edit=true" target="_blank" class="btn-action-edit">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                        可视化编辑
+                      </a>
+                      <a href="/contact-us.html" target="_blank" class="btn-action-view" title="在新标签页预览">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        预览
+                      </a>
+                    </td>
+                  </tr>
+
+                  <!-- 8. 关于我们 -->
+                  <tr class="page-table-row" data-category="main" data-name="关于我们 公司简介 about.html">
+                    <td style="text-align: center; color: #94a3b8; font-weight: 600;">8</td>
+                    <td>
+                      <div>
+                        <strong style="color: #0f172a; font-size: 14px; display: block;">关于我们</strong>
+                        <span style="font-size: 11px; color: #64748b;">About Us</span>
+                      </div>
+                    </td>
+                    <td style="text-align: center;"><code style="background: #f1f5f9; color: #475569; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">about.html</code></td>
+                    <td style="text-align: center;"><span class="badge-category badge-main">主要展示页面</span></td>
+                    <td style="color: #64748b; font-size: 12px; line-height: 1.5;">公司发展历程、全球网络覆盖能力、团队实力与核心资质荣誉</td>
+                    <td style="text-align: center; white-space: nowrap;">
+                      <a href="/about.html?edit=true" target="_blank" class="btn-action-edit">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                        可视化编辑
+                      </a>
+                      <a href="/about.html" target="_blank" class="btn-action-view" title="在新标签页预览">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        预览
+                      </a>
+                    </td>
+                  </tr>
+
+                  <!-- 9. 金融信贷 -->
+                  <tr class="page-table-row" data-category="solutions" data-name="金融信贷行业短信解决方案 sms-credit.html">
+                    <td style="text-align: center; color: #94a3b8; font-weight: 600;">9</td>
+                    <td>
+                      <div>
+                        <strong style="color: #0f172a; font-size: 14px; display: block;">金融信贷行业解决方案</strong>
+                        <span style="font-size: 11px; color: #64748b;">Fintech & Credit</span>
+                      </div>
+                    </td>
+                    <td style="text-align: center;"><code style="background: #f1f5f9; color: #334155; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">sms-credit.html</code></td>
+                    <td style="text-align: center;"><span class="badge-category badge-solution">行业解决方案</span></td>
+                    <td style="color: #64748b; font-size: 12px; line-height: 1.5;">交易动态验证、账户资金变动提醒、催收通知与信贷客户精准营销</td>
+                    <td style="text-align: center; white-space: nowrap;">
+                      <a href="/sms-credit.html?edit=true" target="_blank" class="btn-action-edit">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                        可视化编辑
+                      </a>
+                      <a href="/sms-credit.html" target="_blank" class="btn-action-view" title="在新标签页预览">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        预览
+                      </a>
+                    </td>
+                  </tr>
+
+                  <!-- 10. 电商物流 -->
+                  <tr class="page-table-row" data-category="solutions" data-name="电商物流行业短信解决方案 sms-e-commerce.html">
+                    <td style="text-align: center; color: #94a3b8; font-weight: 600;">10</td>
+                    <td>
+                      <div>
+                        <strong style="color: #0f172a; font-size: 14px; display: block;">电商物流行业解决方案</strong>
+                        <span style="font-size: 11px; color: #64748b;">E-Commerce & Logistics</span>
+                      </div>
+                    </td>
+                    <td style="text-align: center;"><code style="background: #f1f5f9; color: #334155; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">sms-e-commerce.html</code></td>
+                    <td style="text-align: center;"><span class="badge-category badge-solution">行业解决方案</span></td>
+                    <td style="color: #64748b; font-size: 12px; line-height: 1.5;">订单生成通知、物流轨迹实时推送、大促红包提醒与会员回购唤醒</td>
+                    <td style="text-align: center; white-space: nowrap;">
+                      <a href="/sms-e-commerce.html?edit=true" target="_blank" class="btn-action-edit">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                        可视化编辑
+                      </a>
+                      <a href="/sms-e-commerce.html" target="_blank" class="btn-action-view" title="在新标签页预览">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        预览
+                      </a>
+                    </td>
+                  </tr>
+
+                  <!-- 11. 体育棋牌 -->
+                  <tr class="page-table-row" data-category="solutions" data-name="体育棋牌行业短信解决方案 sms-gaming.html">
+                    <td style="text-align: center; color: #94a3b8; font-weight: 600;">11</td>
+                    <td>
+                      <div>
+                        <strong style="color: #0f172a; font-size: 14px; display: block;">体育棋牌行业解决方案</strong>
+                        <span style="font-size: 11px; color: #64748b;">Gaming & Sports</span>
+                      </div>
+                    </td>
+                    <td style="text-align: center;"><code style="background: #f1f5f9; color: #334155; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">sms-gaming.html</code></td>
+                    <td style="text-align: center;"><span class="badge-category badge-solution">行业解决方案</span></td>
+                    <td style="color: #64748b; font-size: 12px; line-height: 1.5;">玩家身份验证、专属礼包码发放、赛事活动开启与流失玩家唤醒</td>
+                    <td style="text-align: center; white-space: nowrap;">
+                      <a href="/sms-gaming.html?edit=true" target="_blank" class="btn-action-edit">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                        可视化编辑
+                      </a>
+                      <a href="/sms-gaming.html" target="_blank" class="btn-action-view" title="在新标签页预览">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        预览
+                      </a>
+                    </td>
+                  </tr>
+
+                  <!-- 12. 投资理财 -->
+                  <tr class="page-table-row" data-category="solutions" data-name="投资理财行业短信解决方案 sms-investment.html">
+                    <td style="text-align: center; color: #94a3b8; font-weight: 600;">12</td>
+                    <td>
+                      <div>
+                        <strong style="color: #0f172a; font-size: 14px; display: block;">投资理财行业解决方案</strong>
+                        <span style="font-size: 11px; color: #64748b;">Investment & Securities</span>
+                      </div>
+                    </td>
+                    <td style="text-align: center;"><code style="background: #f1f5f9; color: #334155; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">sms-investment.html</code></td>
+                    <td style="text-align: center;"><span class="badge-category badge-solution">行业解决方案</span></td>
+                    <td style="color: #64748b; font-size: 12px; line-height: 1.5;">行情分析快讯推送、证券开户审核通知与高安全性交易验证码</td>
+                    <td style="text-align: center; white-space: nowrap;">
+                      <a href="/sms-investment.html?edit=true" target="_blank" class="btn-action-edit">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                        可视化编辑
+                      </a>
+                      <a href="/sms-investment.html" target="_blank" class="btn-action-view" title="在新标签页预览">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        预览
+                      </a>
+                    </td>
+                  </tr>
+
+                  <!-- 13. 娱乐直播 -->
+                  <tr class="page-table-row" data-category="solutions" data-name="娱乐直播行业短信解决方案 sms-live-video.html">
+                    <td style="text-align: center; color: #94a3b8; font-weight: 600;">13</td>
+                    <td>
+                      <div>
+                        <strong style="color: #0f172a; font-size: 14px; display: block;">娱乐直播行业解决方案</strong>
+                        <span style="font-size: 11px; color: #64748b;">Live Streaming & Video</span>
+                      </div>
+                    </td>
+                    <td style="text-align: center;"><code style="background: #f1f5f9; color: #334155; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">sms-live-video.html</code></td>
+                    <td style="text-align: center;"><span class="badge-category badge-solution">行业解决方案</span></td>
+                    <td style="color: #64748b; font-size: 12px; line-height: 1.5;">主播开播提醒、专属互动推送、充值优惠活动与社群粉丝促活</td>
+                    <td style="text-align: center; white-space: nowrap;">
+                      <a href="/sms-live-video.html?edit=true" target="_blank" class="btn-action-edit">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                        可视化编辑
+                      </a>
+                      <a href="/sms-live-video.html" target="_blank" class="btn-action-view" title="在新标签页预览">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        预览
+                      </a>
+                    </td>
+                  </tr>
+
+                  <!-- 14. 零售餐饮 -->
+                  <tr class="page-table-row" data-category="solutions" data-name="零售餐饮行业短信解决方案 sms-retail.html">
+                    <td style="text-align: center; color: #94a3b8; font-weight: 600;">14</td>
+                    <td>
+                      <div>
+                        <strong style="color: #0f172a; font-size: 14px; display: block;">零售餐饮行业解决方案</strong>
+                        <span style="font-size: 11px; color: #64748b;">Retail & Dining</span>
+                      </div>
+                    </td>
+                    <td style="text-align: center;"><code style="background: #f1f5f9; color: #334155; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">sms-retail.html</code></td>
+                    <td style="text-align: center;"><span class="badge-category badge-solution">行业解决方案</span></td>
+                    <td style="color: #64748b; font-size: 12px; line-height: 1.5;">VIP 会员积分变动、生日礼遇专属关怀、门店优惠券到账通知</td>
+                    <td style="text-align: center; white-space: nowrap;">
+                      <a href="/sms-retail.html?edit=true" target="_blank" class="btn-action-edit">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                        可视化编辑
+                      </a>
+                      <a href="/sms-retail.html" target="_blank" class="btn-action-view" title="在新标签页预览">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        预览
+                      </a>
+                    </td>
+                  </tr>
+
+                  <!-- 15. 在线教育 -->
+                  <tr class="page-table-row" data-category="solutions" data-name="在线教育行业短信解决方案 sms-education.html">
+                    <td style="text-align: center; color: #94a3b8; font-weight: 600;">15</td>
+                    <td>
+                      <div>
+                        <strong style="color: #0f172a; font-size: 14px; display: block;">在线教育行业解决方案</strong>
+                        <span style="font-size: 11px; color: #64748b;">Education & Training</span>
+                      </div>
+                    </td>
+                    <td style="text-align: center;"><code style="background: #f1f5f9; color: #334155; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">sms-education.html</code></td>
+                    <td style="text-align: center;"><span class="badge-category badge-solution">行业解决方案</span></td>
+                    <td style="color: #64748b; font-size: 12px; line-height: 1.5;">上课开课日程提醒、考试成绩即时推送与新生招生宣传通知</td>
+                    <td style="text-align: center; white-space: nowrap;">
+                      <a href="/sms-education.html?edit=true" target="_blank" class="btn-action-edit">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                        可视化编辑
+                      </a>
+                      <a href="/sms-education.html" target="_blank" class="btn-action-view" title="在新标签页预览">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        预览
+                      </a>
+                    </td>
+                  </tr>
+
+                  <!-- 16. 游戏行业 -->
+                  <tr class="page-table-row" data-category="solutions" data-name="游戏行业短信解决方案 sms-game.html">
+                    <td style="text-align: center; color: #94a3b8; font-weight: 600;">16</td>
+                    <td>
+                      <div>
+                        <strong style="color: #0f172a; font-size: 14px; display: block;">游戏行业解决方案</strong>
+                        <span style="font-size: 11px; color: #64748b;">Mobile Game & Apps</span>
+                      </div>
+                    </td>
+                    <td style="text-align: center;"><code style="background: #f1f5f9; color: #334155; padding: 3px 8px; border-radius: 4px; font-size: 12px; font-weight: 600;">sms-game.html</code></td>
+                    <td style="text-align: center;"><span class="badge-category badge-solution">行业解决方案</span></td>
+                    <td style="color: #64748b; font-size: 12px; line-height: 1.5;">新版本更新公告、停服维护提醒、活动礼包及充值返利通知</td>
+                    <td style="text-align: center; white-space: nowrap;">
+                      <a href="/sms-game.html?edit=true" target="_blank" class="btn-action-edit">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                        可视化编辑
+                      </a>
+                      <a href="/sms-game.html" target="_blank" class="btn-action-view" title="在新标签页预览">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        预览
+                      </a>
+                    </td>
+                  </tr>
+
+                </tbody>
+              </table>
+            </div>
+
+          </div>
+        </section>
+
+
+        <!-- TAB 2: 账户信息 (ACCOUNT INFO - GET /api/auth/me) -->
+        <section class="tab-pane" id="tab-account-info">
+          <div class="card" style="width: 100%; border-radius: 14px; border: 1px solid #e2e8f0; box-shadow: var(--shadow-sm); padding: 28px; background: #ffffff;">
+            <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; padding-bottom: 20px; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; gap: 16px;">
+              <div style="display: flex; align-items: center; gap: 16px;">
+                <div style="width: 56px; height: 56px; border-radius: 12px; background: #eff6ff; border: 1px solid #bfdbfe; color: #2563eb; display: flex; align-items: center; justify-content: center;">
+                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                </div>
+                <div>
+                  <h3 style="font-size: 18px; font-weight: 800; color: #0f172a; margin: 0;" id="infoUsernameText">admin</h3>
+                  <span style="font-size: 12px; color: #2563eb; background: #dbeafe; padding: 2px 8px; border-radius: 4px; font-weight: 600; margin-top: 4px; display: inline-block;">超级管理员</span>
+                </div>
+              </div>
+
+              <button class="btn btn-save" onclick="switchTab('change-password')" style="background: #2563eb; color: white;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                修改登录密码
+              </button>
+            </div>
+
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px;">
+              <div style="background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                <div style="font-size: 12px; color: #64748b; margin-bottom: 6px;">身份权限</div>
+                <div style="font-size: 14px; font-weight: 700; color: #0f172a;" id="infoRoleText">超级管理员 (Admin)</div>
+              </div>
+              <div style="background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                <div style="font-size: 12px; color: #64748b; margin-bottom: 6px;">账户状态</div>
+                <div style="font-size: 14px; font-weight: 700; color: #10b981; display: flex; align-items: center; gap: 6px;">
+                  <span style="display: inline-block; width: 8px; height: 8px; background: #10b981; border-radius: 50%;"></span>
+                  正常活跃
+                </div>
+              </div>
+              <div style="background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                <div style="font-size: 12px; color: #64748b; margin-bottom: 6px;">加密认证</div>
+                <div style="font-size: 14px; font-weight: 700; color: #0f172a;">JWT 256-bit</div>
+              </div>
+              <div style="background: #f8fafc; padding: 16px; border-radius: 10px; border: 1px solid #e2e8f0;">
+                <div style="font-size: 12px; color: #64748b; margin-bottom: 6px;">有效期</div>
+                <div style="font-size: 14px; font-weight: 700; color: #0f172a;">7 天免登录</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+
+        <!-- TAB 3: 修改密码 & 账户 (CHANGE PASSWORD - POST /api/auth/change-password) -->
+        <section class="tab-pane" id="tab-change-password">
+          <div class="card" style="width: 100%; border-radius: 14px; border: 1px solid #e2e8f0; box-shadow: var(--shadow-sm); padding: 28px; background: #ffffff;">
+            <div style="margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid #e2e8f0; display: flex; align-items: center; gap: 12px;">
+              <div style="width: 40px; height: 40px; border-radius: 10px; background: #f0fdf4; border: 1px solid #bbf7d0; display: flex; align-items: center; justify-content: center;">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#10b981" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+              </div>
+              <div>
+                <h3 style="font-size: 18px; font-weight: 800; color: #0f172a; margin: 0;">修改管理员密码</h3>
+                <p style="font-size: 12px; color: #64748b; margin: 2px 0 0 0;">设置新的管理员账号或登录密码</p>
+              </div>
+            </div>
+
+            <form id="changePasswordForm" onsubmit="event.preventDefault(); submitChangePassword();">
+              <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 18px; margin-bottom: 20px;">
+                <div class="form-group" style="margin: 0;">
+                  <label class="form-label" for="accNewUsername">新用户名 (可选)</label>
+                  <input type="text" id="accNewUsername" class="form-control" placeholder="留空则保持原用户名不变">
+                </div>
+
+                <div class="form-group" style="margin: 0;">
+                  <label class="form-label" for="accCurrentPassword">当前密码 (*)</label>
+                  <input type="password" id="accCurrentPassword" class="form-control" required placeholder="请输入当前密码">
+                </div>
+
+                <div class="form-group" style="margin: 0;">
+                  <label class="form-label" for="accNewPassword">新密码 (*)</label>
+                  <input type="password" id="accNewPassword" class="form-control" required placeholder="请输入新密码">
+                </div>
+
+                <div class="form-group" style="margin: 0;">
+                  <label class="form-label" for="accConfirmPassword">确认新密码 (*)</label>
+                  <input type="password" id="accConfirmPassword" class="form-control" required placeholder="再次输入新密码">
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-save" id="btnSubmitChangePass" style="background: #10b981; color: white; padding: 10px 22px; font-size: 13px; font-weight: 700;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path><polyline points="17 21 17 13 7 13 7 21"></polyline><polyline points="7 3 7 8 15 8"></polyline></svg>
+                保存修改
+              </button>
+            </form>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <!-- Admin Main JavaScript Logic -->
+  <script src="js/admin.js"></script>
+</body>
+</html>

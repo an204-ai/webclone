@@ -162,7 +162,8 @@
       });
     })
 
-    NioApp.Navbar.sticky('.nk-header .nk-header-main');
+    // Vô hiệu hóa sticky fixed header để header không trôi theo che nội dung
+    // NioApp.Navbar.sticky('.nk-header .nk-header-main');
   }
 
 
@@ -449,42 +450,59 @@
     let elm = document.querySelectorAll(selector);
     if (elm) {
       elm.forEach(item => {
-        const formAction = item.dataset.action;
-
         let formValidate = NioApp.Addons.pristine(item, false)
         item.addEventListener('submit', function (e) {
           e.preventDefault();
           let valid = formValidate.validate();
 
-
           if (valid) {
             let data = new FormData(item);
-            const xhttp = new XMLHttpRequest();
-            xhttp.onreadystatechange = function () {
-              if (this.readyState == 4 && this.status == 200) {
-                let res = null;
-                try { res = JSON.parse(xhttp.responseText) } catch (e) { }
-                if (res) {
-                  NioApp.Addons.toast(res.result, res.message);
-                } else {
-                  NioApp.Addons.toast("error", "Oops! There was something went wrong.")
-                }
-              }
+            const payload = {
+              full_name: data.get('user-name') || data.get('name') || '',
+              email: data.get('user-email') || data.get('email') || '',
+              phone: data.get('user-phone') || data.get('phone') || '',
+              telegram: data.get('user-telegram') || data.get('telegram') || '',
+              company: data.get('user-company') || data.get('company') || '',
+              service_interest: data.get('services') || data.get('service') || 'SMS Toàn Cầu',
+              target_country: data.get('country') || 'Toàn cầu',
+              monthly_volume: data.get('volume') || 'Tùy chọn',
+              message: data.get('user-message') || data.get('message') || ''
             };
 
-            xhttp.open("POST", formAction, true);
-            xhttp.send(data);
+            const submitBtn = item.querySelector('button[type="submit"]') || item.querySelector('#submit-btn');
+            const origBtnText = submitBtn ? submitBtn.innerHTML : '';
+            if (submitBtn) {
+              submitBtn.disabled = true;
+              submitBtn.textContent = 'Đang gửi...';
+            }
 
-            // Clear Input Field
-            item.reset();
+            fetch('/api/contacts', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            })
+            .then(res => res.json())
+            .then(res => {
+              if (res && res.success) {
+                NioApp.Addons.toast("success", res.message || "Gửi yêu cầu thành công!");
+                item.reset();
+              } else {
+                NioApp.Addons.toast("error", (res && res.message) || "Có lỗi xảy ra, vui lòng thử lại.");
+              }
+            })
+            .catch(() => {
+              NioApp.Addons.toast("error", "Lỗi kết nối máy chủ.");
+            })
+            .finally(() => {
+              if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = origBtnText;
+              }
+            });
           }
-
         });
       })
     }
-
-
-
   }
 
   /* Bootstrap Tooltip */

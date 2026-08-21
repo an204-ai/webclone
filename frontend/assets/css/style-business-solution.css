@@ -30224,17 +30224,19 @@ button.swiper-pagination-bullet {
   width: 100%;
   z-index: 999;
   padding: 0.8438rem 0px;
-  transition: all 0.3s linear;
-  background-color: transparent;
-  position: fixed;
+  background-color: #121e31 !important;
+  position: relative !important;
+  top: 0;
+  left: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 .nk-header-main.has-separate {
   border-bottom: 1px solid #e5e7eb;
 }
 .nk-header-main.has-fixed {
-  position: fixed !important;
+  position: relative !important;
   box-shadow: none;
-  background-color: #1c2b43;
+  background-color: #121e31 !important;
 }
 .nk-header-wrap {
   position: relative;
@@ -40896,3 +40898,127 @@ h6,
   .hide {
     display: none;
   }
+
+/* =========================================================
+   FIX TRIỆT ĐỂ LỖI HOVER CHỮ TRẮNG TRÙNG NỀN TÍM / NỀN SÁNG
+   ========================================================= */
+
+/* 1. Header Top Navbar Links: Hover chuyển màu xanh sáng rõ */
+.is-theme .nk-nav > .nk-nav-item > .nk-nav-link:hover,
+.nk-header .nk-nav > .nk-nav-item > .nk-nav-link:hover {
+  color: #60a5fa !important;
+  opacity: 1 !important;
+}
+
+/* 2. Dropdown Header Submenu: Giữ nguyên màu nền gốc của theme, hover mượt mà */
+.is-theme .nk-nav-sub .nk-nav-link:hover,
+.is-theme-bg .nk-nav-sub .nk-nav-link:hover {
+  color: #60a5fa !important;
+  background-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+/* 3. Nút có nền tím nhạt / tím sáng (Purple 50, 100, 200, 300, 400, Light Purple) */
+.btn-purple-50, .btn-purple-100, .btn-purple-200, .btn-purple-300, .btn-purple-400,
+.btn-soft-purple, .btn-light-purple, .btn-white-purple,
+[class*="bg-purple-100"] .btn, [class*="bg-purple-200"] .btn, [class*="bg-purple-50"] .btn {
+  color: #4f46e5 !important;
+}
+
+.btn-purple-50:hover, .btn-purple-100:hover, .btn-purple-200:hover, .btn-purple-300:hover, .btn-purple-400:hover,
+.btn-soft-purple:hover, .btn-light-purple:hover,
+[class*="bg-purple-100"] .btn:hover, [class*="bg-purple-200"] .btn:hover, [class*="bg-purple-50"] .btn:hover {
+  background-color: #4f46e5 !important;
+  border-color: #4f46e5 !important;
+  color: #ffffff !important;
+}
+
+/* 4. Nút màu trắng trên nền tím (Hero, CTA, Section tím) khi hover: Chữ đổi thành màu tím đậm rõ nét */
+.bg-purple .btn-white:hover,
+.bg-indigo .btn-white:hover,
+.bg-theme .btn-white:hover,
+.is-theme .btn-white:hover,
+.section-purple .btn-white:hover,
+.nk-block-cta .btn-white:hover,
+.btn-white:hover,
+.btn-light:hover {
+  background-color: #ffffff !important;
+  color: #4338ca !important; /* Chữ chuyển tím đậm sắc nét */
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15) !important;
+}
+
+/* 5. Nút Outline (Primary, Purple, Indigo, White) */
+.btn-outline-primary:hover,
+.btn-outline-purple:hover,
+.btn-outline-purple-100:hover,
+.btn-outline-purple-200:hover,
+.btn-outline-purple-300:hover,
+.btn-outline-purple-400:hover,
+.btn-outline-indigo:hover {
+  background-color: #4f46e5 !important;
+  border-color: #4f46e5 !important;
+  color: #ffffff !important;
+}
+
+.btn-outline-secondary:hover {
+  background-color: #475569 !important;
+  border-color: #475569 !important;
+  color: #ffffff !important;
+}
+
+.btn-outline-dark:hover {
+  background-color: #0f172a !important;
+  border-color: #0f172a !important;
+  color: #ffffff !important;
+}
+
+/* Nút outline trắng trên nền tím khi hover */
+.bg-purple .btn-outline-white:hover,
+.bg-indigo .btn-outline-white:hover,
+.bg-theme .btn-outline-white:hover,
+.is-theme .btn-outline-white:hover,
+.btn-outline-white:hover {
+  background-color: #ffffff !important;
+  border-color: #ffffff !important;
+  color: #4338ca !important;
+}
+
+/* 6. Thẻ Card, Danh sách liên kết, Buttons link trên nền tím nhạt */
+.btn-link {
+  color: #4f46e5 !important;
+}
+.btn-link:hover,
+.btn-link:focus {
+  color: #3730a3 !important;
+  text-decoration: none !important;
+}
+
+/* Thẻ gói cước / Thẻ dịch vụ có nền tím khi hover */
+.service-card:hover .btn-link,
+.card:hover .btn-link,
+.pricing-card:hover .btn-link,
+.nk-feature:hover .btn-link,
+.feature-card:hover .btn-link {
+  color: #4338ca !important;
+}
+
+/* Khi hover vào bất kỳ liên kết/tiêu đề nào trong card nền tím nhạt */
+[class*="bg-purple-"] a:hover,
+[class*="bg-indigo-"] a:hover,
+.bg-light-purple a:hover,
+.card-title a:hover,
+.nk-list-link a:hover,
+.nk-list-meta a:hover,
+.lead-text a:hover,
+.title a:hover {
+  color: #4338ca !important;
+}
+
+/* 7. Nút Primary & Nút màu tím đậm khi hover: Nền tím đậm hơn và chữ trắng */
+.btn-primary:hover,
+.btn-purple:hover,
+.btn-indigo:hover {
+  background-color: #4338ca !important;
+  border-color: #4338ca !important;
+  color: #ffffff !important;
+}
+
