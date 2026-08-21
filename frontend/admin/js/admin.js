@@ -211,6 +211,27 @@ function logoutAdmin() {
 }
 
 // ==========================================
+// MOBILE DRAWER TOGGLE (MỞ/ĐÓNG SIDEBAR TRÊN MOBILE)
+// ==========================================
+function toggleMobileSidebar(open) {
+  const sidebar = document.getElementById('adminSidebar');
+  const backdrop = document.getElementById('sidebarBackdrop');
+  if (!sidebar || !backdrop) return;
+
+  const isOpen = typeof open === 'boolean' ? open : !sidebar.classList.contains('mobile-open');
+
+  if (isOpen) {
+    sidebar.classList.add('mobile-open');
+    backdrop.classList.add('active');
+    document.body.style.overflow = 'hidden';
+  } else {
+    sidebar.classList.remove('mobile-open');
+    backdrop.classList.remove('active');
+    document.body.style.overflow = '';
+  }
+}
+
+// ==========================================
 // DOM 初始化与事件绑定
 // ==========================================
 document.addEventListener('DOMContentLoaded', () => {
@@ -223,9 +244,15 @@ document.addEventListener('DOMContentLoaded', () => {
     if (infoUserEl) infoUserEl.textContent = user.username;
   }
 
+  // Mobile Sidebar Toggle Events
+  document.getElementById('btnToggleMobileSidebar')?.addEventListener('click', () => toggleMobileSidebar(true));
+  document.getElementById('btnCloseSidebar')?.addEventListener('click', () => toggleMobileSidebar(false));
+  document.getElementById('sidebarBackdrop')?.addEventListener('click', () => toggleMobileSidebar(false));
+
   // Click tab Live Editor chính
   document.getElementById('navLiveEditor')?.addEventListener('click', () => {
     switchTab('live-editor');
+    if (window.innerWidth <= 992) toggleMobileSidebar(false);
   });
 
   // Toggle Dropdown Account
@@ -246,6 +273,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const targetTab = subItem.dataset.tab;
       if (targetTab) {
         switchTab(targetTab);
+        if (window.innerWidth <= 992) toggleMobileSidebar(false);
       }
     });
   });
@@ -253,3 +281,4 @@ document.addEventListener('DOMContentLoaded', () => {
   // Nút đăng xuất ở sidebar footer
   document.getElementById('btnLogout')?.addEventListener('click', logoutAdmin);
 });
+

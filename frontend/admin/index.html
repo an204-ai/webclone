@@ -149,15 +149,22 @@
   </style>
 </head>
 <body>
+  <!-- Mobile Backdrop Overlay -->
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
   <div class="admin-layout">
     <!-- Sidebar Navigation -->
-    <aside class="sidebar">
+    <aside class="sidebar" id="adminSidebar">
       <div class="sidebar-header">
-        <div class="brand-badge">G</div>
-        <div class="brand-info">
-          <h2>GoTone SMS</h2>
-          <span>网站管理后台</span>
+        <div style="display: flex; align-items: center; gap: 12px;">
+          <div class="brand-badge">G</div>
+          <div class="brand-info">
+            <h2>GoTone SMS</h2>
+            <span>网站管理后台</span>
+          </div>
         </div>
+        <!-- Close button on mobile -->
+        <button class="sidebar-close-btn" id="btnCloseSidebar" title="关闭菜单">✕</button>
       </div>
 
       <nav class="sidebar-nav">
@@ -211,6 +218,17 @@
 
     <!-- Main Content Wrapper -->
     <div class="main-wrapper">
+      <!-- Mobile Topbar -->
+      <header class="mobile-topbar">
+        <div class="mobile-brand">
+          <div class="brand-badge" style="width: 32px; height: 32px; font-size: 14px;">G</div>
+          <span>GoTone SMS 管理后台</span>
+        </div>
+        <button class="mobile-hamburger" id="btnToggleMobileSidebar" aria-label="打开菜单">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+        </button>
+      </header>
+
       <!-- Content Body -->
       <main class="content-body" style="padding: 24px 32px;">
 
