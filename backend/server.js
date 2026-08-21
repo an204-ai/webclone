@@ -17,8 +17,13 @@ app.use(express.urlencoded({ extended: true, limit: '20mb' }));
 app.use('/api/auth', authRoutes);
 app.use('/api/editor', editorRoutes);
 
-// Serve Static Frontend Files
-const FRONTEND_DIR = path.join(__dirname, '..', 'frontend');
+// Serve Static Frontend Files (Tương thích cả local và khi deploy Render)
+const fs = require('fs');
+let FRONTEND_DIR = path.join(__dirname, '..', 'frontend');
+if (!fs.existsSync(FRONTEND_DIR)) {
+  FRONTEND_DIR = path.join(__dirname, 'frontend');
+}
+
 app.use('/admin', express.static(path.join(FRONTEND_DIR, 'admin')));
 app.use(express.static(FRONTEND_DIR));
 

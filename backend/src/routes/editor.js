@@ -4,7 +4,13 @@ const fs = require('fs');
 const path = require('path');
 const auth = require('../middlewares/auth');
 
-const FRONTEND_DIR = path.join(__dirname, '..', '..', 'frontend');
+let FRONTEND_DIR = path.join(__dirname, '..', '..', 'frontend');
+if (!fs.existsSync(FRONTEND_DIR)) {
+  FRONTEND_DIR = path.join(__dirname, '..', 'frontend');
+}
+if (!fs.existsSync(FRONTEND_DIR)) {
+  FRONTEND_DIR = path.join(__dirname, '..', '..', 'backend', 'frontend');
+}
 
 // Allowed files to edit for security
 const ALLOWED_PAGES = [
